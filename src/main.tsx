@@ -1,42 +1,23 @@
-import { StrictMode, useEffect, useState } from "react"
-import { createRoot } from "react-dom/client"
-import Demo from "../components/cairn-agents-landing/demo"
-import DemoEmber from "../components/cairn-agents-landing/demo-ember"
+import { StrictMode } from "react"
+import { createRoot, hydrateRoot } from "react-dom/client"
+import { App } from "./App"
 
-type Variant = "fog" | "ember"
+const rootEl = document.getElementById("root")!
+const initialPath = window.location.pathname || "/"
+const hasPreRenderedHtml =
+  rootEl.childElementCount > 0 && !rootEl.innerHTML.includes("<!--app-html-->")
 
-function getVariantFromHash(hash: string): Variant | null {
-  if (hash === "#cairn-agents-landing/ember" || hash === "#ember") return "ember"
-  if (hash === "#cairn-agents-landing" || hash === "" || hash === "#") return "fog"
-  return null
+if (hasPreRenderedHtml) {
+  hydrateRoot(
+    rootEl,
+    <StrictMode>
+      <App initialPath={initialPath} />
+    </StrictMode>,
+  )
+} else {
+  createRoot(rootEl).render(
+    <StrictMode>
+      <App initialPath={initialPath} />
+    </StrictMode>,
+  )
 }
-
-function App() {
-  const [variant, setVariant] = useState<Variant>(() => {
-    const params = new URLSearchParams(window.location.search)
-    if (params.get("variant") === "ember") return "ember"
-    return getVariantFromHash(window.location.hash) ?? "fog"
-  })
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    document.documentElement.classList.toggle("dark", params.has("dark"))
-  }, [])
-
-  useEffect(() => {
-    const onHashChange = () => {
-      const next = getVariantFromHash(window.location.hash)
-      if (next) setVariant(next)
-    }
-    window.addEventListener("hashchange", onHashChange)
-    return () => window.removeEventListener("hashchange", onHashChange)
-  }, [])
-
-  return variant === "ember" ? <DemoEmber /> : <Demo />
-}
-
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)

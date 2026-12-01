@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://cairn.example.com/</loc></url>
+  <url><loc>https://cairn.example.com/company</loc></url>
+  <url><loc>https://cairn.example.com/docs</loc></url>
+  <url><loc>https://cairn.example.com/integrations</loc></url>
+  <url><loc>https://cairn.example.com/security</loc></url>
+  <url><loc>https://cairn.example.com/status</loc></url>
+  <url><loc>https://cairn.example.com/privacy</loc></url>
+  <url><loc>https://cairn.example.com/terms</loc></url>
+</urlset>

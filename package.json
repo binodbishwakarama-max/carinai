@@ -1,12 +1,17 @@
 {
   "name": "cairn-agents-landing",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "dev": "bun scripts/dev.ts",
+    "dev:api": "bun --watch server/index.ts",
+    "dev:web": "vite",
+    "build": "tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir dist/ssr && bun scripts/prerender.ts",
+    "start": "SERVE_STATIC=true bun server/index.ts",
+    "preview": "vite preview",
+    "test": "bun test",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "gsap": "^3.12.5",
@@ -14,6 +19,8 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.50.0",
+    "@types/bun": "^1.2.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",

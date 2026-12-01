@@ -12,12 +12,13 @@
     "noEmit": true,
     "jsx": "react-jsx",
     "strict": true,
+    "types": ["bun", "node"],
     "baseUrl": ".",
     "paths": {
       "@/components/ui/cairn-agents-landing": [
-        "./components/cairn-agents-landing/cairn-agents-landing.tsx"
+        "./src/components/CairnAgentsLanding.tsx"
       ]
     }
   },
-  "include": ["src", "components"]
+  "include": ["src", "components", "server", "scripts", "tests", "e2e", "playwright.config.ts"]
 }

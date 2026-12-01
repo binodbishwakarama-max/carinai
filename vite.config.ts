@@ -11,8 +11,27 @@ export default defineConfig({
     alias: {
       "@/components/ui/cairn-agents-landing": path.resolve(
         rootDir,
-        "components/cairn-agents-landing/cairn-agents-landing.tsx",
+        "src/components/CairnAgentsLanding.tsx",
       ),
+    },
+  },
+  server: {
+    proxy: {
+      "/api": {
+        target: "http://127.0.0.1:8787",
+        changeOrigin: true,
+      },
+    },
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("node_modules/gsap")) return "vendor-gsap"
+          if (id.includes("node_modules/react")) return "vendor-react"
+          return undefined
+        },
+      },
     },
   },
 })
