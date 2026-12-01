@@ -184,6 +184,13 @@ test.describe("Cairn Agents Landing E2E", () => {
     await page.locator(".cnl-auth-submit button[type='submit']").click()
     await expect(page.locator("#cnl-auth-heading")).toHaveText("Welcome, Grace.")
 
+    // Navbar theme toggle switches light/dark smoothly
+    const themeBtn = page.getByRole("button", { name: /Switch to (dark|light) mode/i })
+    await themeBtn.click()
+    await expect(page.locator("html")).toHaveClass(/dark/)
+    await themeBtn.click()
+    await expect(page.locator("html")).not.toHaveClass(/dark/)
+
     expect(errors).toEqual([])
   })
 })

@@ -9,6 +9,8 @@ export function Nav({
   nav,
   login,
   userName,
+  isDark,
+  onToggleDark,
   action,
   onAction,
   onNav,
@@ -19,6 +21,8 @@ export function Nav({
   nav: CnlLink[]
   login: CnlLink | null
   userName?: string | null
+  isDark?: boolean
+  onToggleDark?: () => void
   action: CnlLink
   onAction: () => void
   onNav: (href: string | undefined, e?: React.MouseEvent) => void
@@ -85,6 +89,17 @@ export function Nav({
         ))}
       </nav>
       <div className="cnl-nav-end">
+        {onToggleDark ? (
+          <button
+            type="button"
+            className="cnl-theme-btn"
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            aria-pressed={Boolean(isDark)}
+            onClick={onToggleDark}
+          >
+            <Icon name={isDark ? "sun" : "moon"} size={15} />
+          </button>
+        ) : null}
         {login ? (
           <a
             className="cnl-signin cnl-signin-pill"

@@ -1,6 +1,7 @@
 import * as React from "react"
 import {
   checkSsoDirectory,
+  clearPreviewData,
   fetchWorkspaceSummary,
   loginWithPassword,
   logoutSession,
@@ -49,6 +50,8 @@ export function SignInPage({
     talkCount: number
     subscriberCount: number
     eventCount: number
+    recentTalks: { id: number; name: string; company: string; email: string }[]
+    recentSubscribers: { email: string }[]
   } | null>(null)
 
   React.useEffect(() => {
@@ -132,7 +135,7 @@ export function SignInPage({
   }
 
   return (
-    <main className="cnl-auth">
+    <main className="cnl-auth" id="main-content" tabIndex={-1}>
       <Vista className="cnl-auth-vista" src={image} tones={tones} eager>
         <section className="cnl-auth-card" aria-labelledby="cnl-auth-heading">
           <div className="cnl-auth-top">
@@ -180,6 +183,24 @@ export function SignInPage({
                   <span>Events</span>
                 </div>
               </div>
+              {summary && (summary.recentTalks.length > 0 || summary.recentSubscribers.length > 0) ? (
+                <ul className="cnl-auth-list" aria-label="Recent local submissions">
+                  {summary.recentTalks.map((t) => (
+                    <li key={"t-" + t.id}>
+                      <b>
+                        {t.name} · {t.company}
+                      </b>
+                      <span>Talk request</span>
+                    </li>
+                  ))}
+                  {summary.recentSubscribers.map((s) => (
+                    <li key={"s-" + s.email}>
+                      <b>{s.email}</b>
+                      <span>Subscriber</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
               <div className="cnl-auth-actions">
                 <Pill
                   label="Back to overview"
@@ -190,15 +211,36 @@ export function SignInPage({
                     onBack()
                   }}
                 />
-                <button
-                  type="button"
-                  className="cnl-sample"
-                  style={{ marginTop: 0 }}
-                  disabled={busy}
-                  onClick={handleLogout}
-                >
-                  {busy ? "Signing out…" : "Sign out"}
-                </button>
+                <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+                  {summary && (summary.talkCount > 0 || summary.subscriberCount > 0 || summary.eventCount > 0) ? (
+                    <button
+                      type="button"
+                      className="cnl-sample"
+                      style={{ marginTop: 0, color: "var(--cnl-card-mute)" }}
+                      onClick={() => {
+                        clearPreviewData()
+                        setSummary({
+                          talkCount: 0,
+                          subscriberCount: 0,
+                          eventCount: 0,
+                          recentTalks: [],
+                          recentSubscribers: [],
+                        })
+                      }}
+                    >
+                      Clear demo data
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    className="cnl-sample"
+                    style={{ marginTop: 0 }}
+                    disabled={busy}
+                    onClick={handleLogout}
+                  >
+                    {busy ? "Signing out…" : "Sign out"}
+                  </button>
+                </div>
               </div>
             </>
           ) : (

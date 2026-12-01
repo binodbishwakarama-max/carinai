@@ -281,14 +281,24 @@ export async function fetchWorkspaceSummary(): Promise<{
   talkCount: number
   subscriberCount: number
   eventCount: number
+  recentTalks: (CnlTalkRequest & { id: number; createdAt: string })[]
+  recentSubscribers: { email: string; createdAt: string }[]
 } | null> {
   const user = await fetchSession()
   if (!user) return null
-  const talks = readJson<unknown[]>(KEYS.talks, [])
-  const subscribers = readJson<unknown[]>(KEYS.subscribers, [])
+  const talks = readJson<(CnlTalkRequest & { id: number; createdAt: string })[]>(KEYS.talks, [])
+  const subscribers = readJson<{ email: string; createdAt: string }[]>(KEYS.subscribers, [])
   return {
     talkCount: talks.length,
     subscriberCount: subscribers.length,
     eventCount: getTrackedEventCount(),
+    recentTalks: talks.slice(-3).reverse(),
+    recentSubscribers: subscribers.slice(-3).reverse(),
   }
+}
+
+export function clearPreviewData() {
+  removeKey(KEYS.talks)
+  removeKey(KEYS.subscribers)
+  removeKey("cairn.eventsCount")
 }

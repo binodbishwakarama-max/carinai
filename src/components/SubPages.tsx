@@ -201,7 +201,7 @@ export function SubPageView({
   const page = meta[route]
 
   return (
-    <main className="cnl-subpage">
+    <main className="cnl-subpage" id="main-content" tabIndex={-1}>
       <a
         href="/"
         className="cnl-subpage-back"

@@ -36,6 +36,20 @@ import { TalkDialog } from "./TalkDialog"
 
 if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger)
 
+const ROUTE_LABELS: Record<string, string> = {
+  "/sign-in": "Sign in",
+  "/privacy": "Privacy Notice",
+  "/terms": "Terms of Service",
+  "/security": "Security Overview",
+  "/status": "System Status",
+  "/docs": "Documentation",
+  "/company": "About",
+  "/integrations": "Integrations",
+  "/careers": "Careers",
+  "/press": "Press",
+  "/changelog": "Changelog",
+}
+
 export type { CairnAgentsLandingProps }
 
 export default function CairnAgentsLanding({
@@ -77,6 +91,7 @@ export default function CairnAgentsLanding({
   const rootRef = React.useRef<HTMLDivElement | null>(null)
   const [talk, setTalk] = React.useState(false)
   const [user, setUser] = React.useState<CnlUser | null>(null)
+  const [isDark, setIsDark] = React.useState(false)
   const [route, setRoute] = React.useState<string>(() =>
     typeof window !== "undefined" ? normalizeRoute(window.location.pathname) : normalizeRoute(initialPath),
   )
@@ -100,6 +115,28 @@ export default function CairnAgentsLanding({
     return () => {
       active = false
     }
+  }, [])
+
+  React.useEffect(() => {
+    if (typeof document === "undefined") return
+    setIsDark(document.documentElement.classList.contains("dark"))
+    const pageLabel = ROUTE_LABELS[route]
+    document.title = pageLabel ? `${pageLabel} — ${brand}` : `${brand} — AI Agents for Enterprise Support`
+  }, [route, brand])
+
+  const toggleDark = React.useCallback(() => {
+    setIsDark((prev) => {
+      const next = !prev
+      if (typeof document !== "undefined") {
+        document.documentElement.classList.toggle("dark", next)
+      }
+      try {
+        window.localStorage.setItem("cairn.theme", next ? "dark" : "light")
+      } catch {
+        // Ignore storage errors.
+      }
+      return next
+    })
   }, [])
 
   React.useEffect(() => {
@@ -326,12 +363,17 @@ export default function CairnAgentsLanding({
 
   return (
     <div ref={rootRef} className={"cnl-root" + (className ? " " + className : "")} data-scheme={scheme} style={vars}>
+      <a className="cnl-skip" href="#main-content">
+        Skip to content
+      </a>
       <Nav
         brand={brand}
         logo={logo}
         nav={nav}
         login={login}
         userName={user ? user.name.split(" ")[0] : null}
+        isDark={scheme === "auto" ? isDark : scheme === "dark"}
+        onToggleDark={scheme === "auto" ? toggleDark : undefined}
         action={action}
         onAction={() => openTalk("nav")}
         onNav={go}
@@ -360,7 +402,7 @@ export default function CairnAgentsLanding({
           onTalk={() => openTalk("subpage")}
         />
       ) : (
-        <main>
+        <main id="main-content" tabIndex={-1}>
           <ErrorBoundary fallbackTitle="Hero preview unavailable">
             <Hero
               announcement={announcement}
