@@ -12,7 +12,7 @@
     "noEmit": true,
     "jsx": "react-jsx",
     "strict": true,
-    "types": ["bun", "node"],
+    "types": ["vite/client", "bun", "node"],
     "baseUrl": ".",
     "paths": {
       "@/components/ui/cairn-agents-landing": [
@@ -20,5 +20,5 @@
       ]
     }
   },
-  "include": ["src", "components", "server", "scripts", "tests", "e2e", "playwright.config.ts"]
+  "include": ["src", "components", "scripts", "tests", "e2e", "playwright.config.ts"]
 }

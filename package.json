@@ -4,12 +4,9 @@
   "version": "0.2.0",
   "type": "module",
   "scripts": {
-    "dev": "bun scripts/dev.ts",
-    "dev:api": "bun --watch server/index.ts",
-    "dev:web": "vite",
-    "build": "tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir dist/ssr && bun scripts/prerender.ts",
-    "start": "SERVE_STATIC=true bun server/index.ts",
-    "preview": "vite preview",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir dist/ssr && node scripts/prerender.ts",
+    "preview": "vite preview --port 4173 --strictPort",
     "test": "bun test",
     "test:e2e": "playwright test"
   },

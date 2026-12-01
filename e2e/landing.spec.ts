@@ -64,7 +64,7 @@ test.describe("Cairn Agents Landing E2E", () => {
     await expect(callPlayBtn).toHaveAttribute("aria-label", /(Play|Pause|Replay) call/)
   })
 
-  test("CTA email form and TalkDialog validate and persist to backend API", async ({ page }) => {
+  test("CTA email form and TalkDialog validate and persist locally", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" })
 
     // Invalid email shows error message and stays on form

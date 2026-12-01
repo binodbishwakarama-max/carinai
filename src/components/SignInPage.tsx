@@ -158,7 +158,7 @@ export function SignInPage({
               <p className="cnl-kicker">Workspace active</p>
               <h1 id="cnl-auth-heading">Welcome, {user.name.split(" ")[0]}.</h1>
               <p className="cnl-auth-sub">
-                Your session is active via an HttpOnly cookie. You can inspect live intake telemetry or return to the overview.
+                Your workspace session is active locally in this browser. Inspect captured preview activity or return to the overview.
               </p>
               <div className="cnl-auth-meta">
                 <b>{user.company}</b>

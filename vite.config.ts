@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { defineConfig } from "vite"
@@ -6,7 +7,25 @@ import react from "@vitejs/plugin-react"
 const rootDir = path.dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: "ssg-preview-routes",
+      configurePreviewServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          const rawUrl = (req.url || "/").split("?")[0]
+          if (rawUrl !== "/" && !path.extname(rawUrl)) {
+            const clean = rawUrl.replace(/^\/+|\/+$/g, "")
+            const candidate = path.resolve(rootDir, "dist", clean, "index.html")
+            if (existsSync(candidate)) {
+              req.url = "/" + clean + "/index.html"
+            }
+          }
+          next()
+        })
+      },
+    },
+  ],
   resolve: {
     alias: {
       "@/components/ui/cairn-agents-landing": path.resolve(
@@ -17,12 +36,6 @@ export default defineConfig({
   },
   server: {
     port: 5180,
-    proxy: {
-      "/api": {
-        target: "http://127.0.0.1:8787",
-        changeOrigin: true,
-      },
-    },
   },
   build: {
     rollupOptions: {

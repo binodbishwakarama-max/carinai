@@ -7,6 +7,7 @@ export type AnalyticsHandler = (event: {
   detail?: Record<string, string | number | boolean>
 }) => void
 
+const EVENT_COUNT_KEY = "cairn.eventsCount"
 const listeners = new Set<AnalyticsHandler>()
 
 export function subscribeAnalytics(fn: AnalyticsHandler) {
@@ -16,7 +17,16 @@ export function subscribeAnalytics(fn: AnalyticsHandler) {
   }
 }
 
-/** Records a structured UI or conversion event without blocking interaction. */
+export function getTrackedEventCount(): number {
+  if (typeof window === "undefined") return 0
+  try {
+    return Number(window.localStorage.getItem(EVENT_COUNT_KEY) || "0") || 0
+  } catch {
+    return 0
+  }
+}
+
+/** Records a structured UI or conversion event locally and optionally beacons to VITE_ANALYTICS_ENDPOINT. */
 export function trackEvent(
   name: CnlEventName,
   detail?: Record<string, string | number | boolean>,
@@ -30,6 +40,13 @@ export function trackEvent(
     }
   }
   if (typeof window === "undefined") return
+
+  try {
+    const next = getTrackedEventCount() + 1
+    window.localStorage.setItem(EVENT_COUNT_KEY, String(next))
+  } catch {
+    // Ignore storage quota / privacy mode failures.
+  }
 
   const payload = {
     name,
@@ -46,10 +63,11 @@ export function trackEvent(
     }
   }
 
-  if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+  const endpoint = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_ANALYTICS_ENDPOINT
+  if (endpoint && typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
     try {
       const blob = new Blob([JSON.stringify(payload)], { type: "application/json" })
-      navigator.sendBeacon("/api/events", blob)
+      navigator.sendBeacon(endpoint, blob)
     } catch {
       // Best-effort non-blocking beacon.
     }

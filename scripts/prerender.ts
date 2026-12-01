@@ -29,7 +29,9 @@ async function main() {
   }
 
   for (const route of ROUTES) {
-    const appHtml = render(route.path)
+    const rawHtml = render(route.path)
+    // Remove duplicate preload tags hoisted before root by React 19 renderToString (already in <head>).
+    const appHtml = rawHtml.replace(/^(?:<link\b[^>]*\/?>)+/, "")
     const canonicalHref = `https://cairn.example.com${route.path}`
     const html = template
       .replace("<!--app-html-->", appHtml)

@@ -29,8 +29,13 @@ const VALID_ROUTES = new Set<string>([
   "/sign-in",
 ])
 
+export function normalizeRoute(pathname: string): string {
+  if (!pathname || pathname === "/") return "/"
+  return pathname.replace(/\/+$/, "") || "/"
+}
+
 export function isSubPageRoute(path: string): path is SubPageRoute {
-  return VALID_ROUTES.has(path)
+  return VALID_ROUTES.has(normalizeRoute(path))
 }
 
 export function SubPageView({
@@ -101,16 +106,16 @@ export function SubPageView({
     "/status": {
       kicker: "Operations",
       title: "System Status",
-      lead: `Live service health reported directly from ${brand}'s API health probe.`,
+      lead: `Connectivity and client build status for ${brand}.`,
       sections: [
         {
           heading: "Current availability",
           body:
             statusState === "operational"
-              ? "Lead intake API, database storage, and static delivery are responding normally."
+              ? "Frontend application and static delivery are operating normally in your browser."
               : statusState === "loading"
-                ? "Checking live API availability…"
-                : "The API health probe is currently unreachable or reporting degraded health.",
+                ? "Checking availability…"
+                : "Browser connectivity or the configured health probe is reporting offline/degraded status.",
         },
       ],
     },

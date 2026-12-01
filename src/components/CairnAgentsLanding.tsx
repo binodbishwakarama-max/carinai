@@ -31,7 +31,7 @@ import { Nav } from "./Nav"
 import { Quotes } from "./Quotes"
 import { SignInPage } from "./SignInPage"
 import { Stats } from "./Stats"
-import { isSubPageRoute, SubPageView } from "./SubPages"
+import { isSubPageRoute, normalizeRoute, SubPageView } from "./SubPages"
 import { TalkDialog } from "./TalkDialog"
 
 if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger)
@@ -78,7 +78,7 @@ export default function CairnAgentsLanding({
   const [talk, setTalk] = React.useState(false)
   const [user, setUser] = React.useState<CnlUser | null>(null)
   const [route, setRoute] = React.useState<string>(() =>
-    typeof window !== "undefined" ? window.location.pathname || "/" : initialPath,
+    typeof window !== "undefined" ? normalizeRoute(window.location.pathname) : normalizeRoute(initialPath),
   )
   const [liveStatus, setLiveStatus] = React.useState<{ state: CnlStatusState; label: string }>(() => ({
     state: footer?.status?.state || "loading",
@@ -87,7 +87,7 @@ export default function CairnAgentsLanding({
 
   React.useEffect(() => {
     if (typeof window === "undefined") return
-    const onPop = () => setRoute(window.location.pathname || "/")
+    const onPop = () => setRoute(normalizeRoute(window.location.pathname))
     window.addEventListener("popstate", onPop)
     return () => window.removeEventListener("popstate", onPop)
   }, [])
@@ -126,12 +126,13 @@ export default function CairnAgentsLanding({
 
   const navigateRoute = React.useCallback(
     (nextPath: string) => {
-      if (typeof window !== "undefined" && window.location.pathname !== nextPath) {
-        window.history.pushState(null, "", nextPath + window.location.search)
+      const normalized = normalizeRoute(nextPath)
+      if (typeof window !== "undefined" && normalizeRoute(window.location.pathname) !== normalized) {
+        window.history.pushState(null, "", normalized + window.location.search)
       }
-      setRoute(nextPath)
-      onNavigate?.(nextPath)
-      emit("route_navigate", { path: nextPath })
+      setRoute(normalized)
+      onNavigate?.(normalized)
+      emit("route_navigate", { path: normalized })
       if (typeof window !== "undefined") {
         window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" })
       }
