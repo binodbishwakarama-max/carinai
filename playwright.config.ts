@@ -12,7 +12,7 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: "PORT=4173 SERVE_STATIC=true bun server/index.ts",
+    command: "rm -f /tmp/cairn-e2e.db* && DB_PATH=/tmp/cairn-e2e.db PORT=4173 SERVE_STATIC=true bun server/index.ts",
     url: "http://127.0.0.1:4173/api/health",
     reuseExistingServer: false,
     timeout: 15_000,

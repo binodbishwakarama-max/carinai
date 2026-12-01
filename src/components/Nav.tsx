@@ -8,6 +8,7 @@ export function Nav({
   logo,
   nav,
   login,
+  userName,
   action,
   onAction,
   onNav,
@@ -17,6 +18,7 @@ export function Nav({
   logo?: React.ReactNode
   nav: CnlLink[]
   login: CnlLink | null
+  userName?: string | null
   action: CnlLink
   onAction: () => void
   onNav: (href: string | undefined, e?: React.MouseEvent) => void
@@ -84,8 +86,19 @@ export function Nav({
       </nav>
       <div className="cnl-nav-end">
         {login ? (
-          <a className="cnl-signin" href={login.href || "/sign-in"} onClick={(e) => onNav(login.href || "/sign-in", e)}>
-            {login.label}
+          <a
+            className="cnl-signin cnl-signin-pill"
+            href={login.href || "/sign-in"}
+            onClick={(e) => onNav(login.href || "/sign-in", e)}
+          >
+            {userName ? (
+              <>
+                <span className="cnl-signin-dot" aria-hidden="true" />
+                {userName}
+              </>
+            ) : (
+              login.label
+            )}
           </a>
         ) : null}
         <Pill label={action.label} href={action.href} onClick={act} reduced={reduced} />
@@ -138,15 +151,22 @@ export function Nav({
             />
             {login ? (
               <a
-                className="cnl-signin"
-                style={{ display: "inline" }}
+                className="cnl-signin cnl-signin-pill"
+                style={{ display: "inline-flex" }}
                 href={login.href || "/sign-in"}
                 onClick={(e) => {
                   setOpen(false)
                   onNav(login.href || "/sign-in", e)
                 }}
               >
-                {login.label}
+                {userName ? (
+                  <>
+                    <span className="cnl-signin-dot" aria-hidden="true" />
+                    {userName}
+                  </>
+                ) : (
+                  login.label
+                )}
               </a>
             ) : null}
           </div>

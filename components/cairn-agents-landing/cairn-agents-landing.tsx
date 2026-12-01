@@ -25,4 +25,5 @@ export type {
   CnlStep,
   CnlSubscribeRequest,
   CnlTalkRequest,
+  CnlUser,
 } from "../../src/types/landing"

@@ -15,11 +15,11 @@ import {
   DEFAULT_VOLUMES,
 } from "../data/defaults"
 import { trackEvent } from "../lib/analytics"
-import { fetchHealth } from "../lib/api"
+import { fetchHealth, fetchSession } from "../lib/api"
 import { useIso, useReduced } from "../lib/hooks"
 import { resolvePalette } from "../lib/simulation"
 import "../styles/cairn.css"
-import type { CairnAgentsLandingProps, CnlLogo, CnlStatusState } from "../types/landing"
+import type { CairnAgentsLandingProps, CnlLogo, CnlStatusState, CnlUser } from "../types/landing"
 import { Call } from "./Call"
 import { Canvas } from "./Canvas"
 import { Cta } from "./Cta"
@@ -29,6 +29,7 @@ import { Hero } from "./Hero"
 import { Logos } from "./Logos"
 import { Nav } from "./Nav"
 import { Quotes } from "./Quotes"
+import { SignInPage } from "./SignInPage"
 import { Stats } from "./Stats"
 import { isSubPageRoute, SubPageView } from "./SubPages"
 import { TalkDialog } from "./TalkDialog"
@@ -75,6 +76,7 @@ export default function CairnAgentsLanding({
   const reduced = useReduced()
   const rootRef = React.useRef<HTMLDivElement | null>(null)
   const [talk, setTalk] = React.useState(false)
+  const [user, setUser] = React.useState<CnlUser | null>(null)
   const [route, setRoute] = React.useState<string>(() =>
     typeof window !== "undefined" ? window.location.pathname || "/" : initialPath,
   )
@@ -88,6 +90,16 @@ export default function CairnAgentsLanding({
     const onPop = () => setRoute(window.location.pathname || "/")
     window.addEventListener("popstate", onPop)
     return () => window.removeEventListener("popstate", onPop)
+  }, [])
+
+  React.useEffect(() => {
+    let active = true
+    fetchSession().then((nextUser) => {
+      if (active) setUser(nextUser)
+    })
+    return () => {
+      active = false
+    }
   }, [])
 
   React.useEffect(() => {
@@ -318,12 +330,26 @@ export default function CairnAgentsLanding({
         logo={logo}
         nav={nav}
         login={login}
+        userName={user ? user.name.split(" ")[0] : null}
         action={action}
         onAction={() => openTalk("nav")}
         onNav={go}
         reduced={reduced}
       />
-      {showingSubPage ? (
+      {route === "/sign-in" ? (
+        <SignInPage
+          brand={brand}
+          logo={logo}
+          image={img.hero}
+          tones={pal.ridges}
+          user={user}
+          reduced={reduced}
+          onUserChange={(nextUser) => setUser(nextUser)}
+          onBack={() => navigateRoute("/")}
+          onTalk={() => openTalk("sign_in")}
+          onEvent={(name, detail) => emit(name, detail)}
+        />
+      ) : showingSubPage ? (
         <SubPageView
           route={route as Parameters<typeof SubPageView>[0]["route"]}
           brand={brand}

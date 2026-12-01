@@ -180,7 +180,17 @@ export type CnlEventName =
   | "talk_dialog_open"
   | "talk_dialog_submit"
   | "talk_dialog_error"
+  | "auth_login"
+  | "auth_register"
+  | "auth_logout"
   | "route_navigate"
+
+export type CnlUser = {
+  id: number
+  name: string
+  email: string
+  company: string
+}
 
 export interface CairnAgentsLandingProps {
   brand?: string

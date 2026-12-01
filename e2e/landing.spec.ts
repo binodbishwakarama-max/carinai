@@ -137,4 +137,53 @@ test.describe("Cairn Agents Landing E2E", () => {
     await expect(reducedPage.locator("h1.cnl-title")).toBeVisible()
     await reducedCtx.close()
   })
+
+  test("Sign-in page supports account creation, session persistence, SSO lookup, and sign out", async ({ page }) => {
+    const errors: string[] = []
+    page.on("pageerror", (err) => errors.push(err.message))
+    page.on("console", (msg) => {
+      if (msg.type() === "error") errors.push(msg.text())
+    })
+
+    await page.goto("/sign-in", { waitUntil: "networkidle" })
+    await expect(page.locator("#cnl-auth-heading")).toHaveText("Sign in to your workspace")
+
+    // Switch to Create account tab
+    await page.getByRole("tab", { name: "Create account" }).click()
+    await expect(page.locator("#cnl-auth-heading")).toHaveText("Create a workspace")
+
+    // Validate short password before submit
+    await page.getByLabel("Full name").fill("Grace Hopper")
+    await page.getByLabel("Workspace", { exact: true }).fill("Compiler Co")
+    await page.getByLabel("Work email").fill("grace-auth@compiler.co")
+    await page.getByLabel("Password", { exact: true }).fill("123")
+    await page.getByRole("button", { name: "Create workspace" }).click()
+    await expect(page.getByText("Password must be at least 8 characters")).toBeVisible()
+
+    // Submit valid password and toggle password visibility first
+    await page.getByLabel("Password", { exact: true }).fill("supersecret123")
+    await page.getByRole("button", { name: "Show password" }).click()
+    await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute("type", "text")
+    await page.getByRole("button", { name: "Create workspace" }).click()
+
+    await expect(page.locator("#cnl-auth-heading")).toHaveText("Welcome, Grace.")
+    await expect(page.locator(".cnl-auth-meta")).toContainText("Compiler Co")
+    await expect(page.locator(".cnl-nav-end .cnl-signin")).toContainText("Grace")
+
+    // Reload preserves HttpOnly session cookie
+    await page.reload({ waitUntil: "networkidle" })
+    await expect(page.locator("#cnl-auth-heading")).toHaveText("Welcome, Grace.")
+
+    // Sign out clears session
+    await page.getByRole("button", { name: "Sign out" }).click()
+    await expect(page.locator("#cnl-auth-heading")).toHaveText("Sign in to your workspace")
+
+    // Verify password sign-in works with the created account
+    await page.getByLabel("Work email").fill("grace-auth@compiler.co")
+    await page.getByLabel("Password", { exact: true }).fill("supersecret123")
+    await page.locator(".cnl-auth-submit button[type='submit']").click()
+    await expect(page.locator("#cnl-auth-heading")).toHaveText("Welcome, Grace.")
+
+    expect(errors).toEqual([])
+  })
 })

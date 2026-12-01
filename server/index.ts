@@ -5,8 +5,9 @@ import { createApiApp } from "./app"
 const port = Number(process.env.PORT || 8787)
 const distCandidate = path.resolve(process.cwd(), "dist")
 const distDir = process.env.SERVE_STATIC === "true" && existsSync(distCandidate) ? distCandidate : undefined
+const dbPath = process.env.DB_PATH || undefined
 
-const app = createApiApp({ distDir })
+const app = createApiApp({ distDir, dbPath })
 
 const server = Bun.serve({
   port,

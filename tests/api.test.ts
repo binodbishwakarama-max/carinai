@@ -131,4 +131,118 @@ describe("Bun API server endpoints", () => {
     expect(row.name).toBe("hero_scenario_select")
     expect(row.detail_json).toContain("Outage")
   })
+
+  test("auth register, session cookie, summary, login, sso, and logout flow works end-to-end", async () => {
+    const app = makeTestApp(10)
+
+    const anonMe = await app.fetch(new Request("http://localhost/api/auth/me"))
+    expect(anonMe.status).toBe(200)
+    expect((await anonMe.json()) as { authenticated: boolean; user: unknown }).toEqual({
+      authenticated: false,
+      user: null,
+    })
+
+    const unauthSummary = await app.fetch(new Request("http://localhost/api/auth/summary"))
+    expect(unauthSummary.status).toBe(401)
+
+    const weakPw = await app.fetch(
+      new Request("http://localhost/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "Ada Lovelace",
+          company: "Analytical",
+          email: "ada@analytical.org",
+          password: "short",
+        }),
+      }),
+    )
+    expect(weakPw.status).toBe(400)
+
+    const reg = await app.fetch(
+      new Request("http://localhost/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "Ada Lovelace",
+          company: "Analytical",
+          email: "ada@analytical.org",
+          password: "correct-horse-battery",
+        }),
+      }),
+    )
+    expect(reg.status).toBe(201)
+    const setCookie = reg.headers.get("set-cookie") || ""
+    expect(setCookie).toContain("cnl_session=")
+    expect(setCookie).toContain("HttpOnly")
+    const cookieHeader = setCookie.split(";")[0]
+
+    const authedMe = await app.fetch(
+      new Request("http://localhost/api/auth/me", { headers: { Cookie: cookieHeader } }),
+    )
+    const authedBody = (await authedMe.json()) as { authenticated: boolean; user: { email: string } }
+    expect(authedBody.authenticated).toBe(true)
+    expect(authedBody.user.email).toBe("ada@analytical.org")
+
+    const summary = await app.fetch(
+      new Request("http://localhost/api/auth/summary", { headers: { Cookie: cookieHeader } }),
+    )
+    expect(summary.status).toBe(200)
+    expect((await summary.json()) as { talkCount: number }).toHaveProperty("talkCount", 0)
+
+    const dup = await app.fetch(
+      new Request("http://localhost/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "Ada",
+          company: "Analytical",
+          email: "ada@analytical.org",
+          password: "correct-horse-battery",
+        }),
+      }),
+    )
+    expect(dup.status).toBe(409)
+
+    const badLogin = await app.fetch(
+      new Request("http://localhost/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: "ada@analytical.org", password: "wrong-password" }),
+      }),
+    )
+    expect(badLogin.status).toBe(401)
+
+    const goodLogin = await app.fetch(
+      new Request("http://localhost/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: "ada@analytical.org", password: "correct-horse-battery" }),
+      }),
+    )
+    expect(goodLogin.status).toBe(200)
+    expect(goodLogin.headers.get("set-cookie")).toContain("cnl_session=")
+
+    const sso = await app.fetch(
+      new Request("http://localhost/api/auth/sso", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: "ada@analytical.org" }),
+      }),
+    )
+    expect(sso.status).toBe(404)
+
+    const logout = await app.fetch(
+      new Request("http://localhost/api/auth/logout", {
+        method: "POST",
+        headers: { Cookie: cookieHeader },
+      }),
+    )
+    expect(logout.status).toBe(200)
+
+    const postLogoutMe = await app.fetch(
+      new Request("http://localhost/api/auth/me", { headers: { Cookie: cookieHeader } }),
+    )
+    expect(((await postLogoutMe.json()) as { authenticated: boolean }).authenticated).toBe(false)
+  })
 })
